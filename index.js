@@ -11,6 +11,9 @@ var API_URL  = '.api.mailchimp.com/3.0/lists/',
     USERNAME = process.env.USERNAME,
     STATUS   = process.env.STATUS;
 
+const INTEREST_ID = process.env.INTERESTS || "";
+const INTERESTS = INTEREST_ID ? { [INTEREST_ID]: true } : {};
+
 function urlForList() {
   return 'https://' + DATACENTER + API_URL + LIST_ID + '/members/';
 }
@@ -22,8 +25,8 @@ function urlForUser(emailAddress) {
 function updateSubscription(emailAddress) {
   return new Promise(function(resolve, reject) {
     request.patch(urlForUser(emailAddress))
-      .auth(USERNAME, API_KEY)
-      .send({ status: STATUS })
+      .auth('anystring', API_KEY)
+      .send({ status: STATUS, interests: INTERESTS })
       .end(function(err, res) {
         if (err) {
           console.log('ERROR', err);
@@ -38,8 +41,8 @@ function updateSubscription(emailAddress) {
 function createSubscription(emailAddress) {
   return new Promise(function(resolve, reject) {
     request.post(urlForList())
-      .auth(USERNAME, API_KEY)
-      .send({ email_address: emailAddress, status: STATUS })
+      .auth('anystring', API_KEY)
+      .send({ email_address: emailAddress, interests: INTERESTS, status: STATUS })
       .end(function(err, res) {
         if (err) {
           console.log('ERROR', err);
